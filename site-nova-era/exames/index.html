@@ -289,12 +289,18 @@ window.NOVA_ERA_SERVICES=[{"id":"servico-001","name":"Consulta com cardiologista
   const T=window.NOVA_ERA_TRACKING;
   const trackContact=event=>{
     if(!whatsapp||(event.type==='auxclick'&&event.button!==1))return;
-    const el=event.target.closest('a.contact-link,#dialog-contact');
+    const el=event.target.closest('.contact-link,#dialog-contact');
     if(!el)return;
     const choice=T.choiceFor(el.dataset.contactService);
     const interest=choice==='EXAMES'?'Exames e procedimentos':choice?choice.label:'A definir com a equipe';
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:'lead_whatsapp',lead_interest:interest,cta_id:el.dataset.ctaId||'CONTATO'});
+    // Botões (cards de exame) não são links: abrem o WhatsApp aqui, com a mesma mensagem.
+    if(el.tagName!=='A'&&event.type==='click'){
+      const url=contactUrl(el.dataset.contactService,el.dataset.ctaId||'CONTATO');
+      const win=window.open(url,'_blank');
+      if(win)win.opener=null;else window.location.href=url;
+    }
   };
   document.addEventListener('click',trackContact);
   document.addEventListener('auxclick',trackContact);
